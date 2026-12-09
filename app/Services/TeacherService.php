@@ -11,7 +11,7 @@ class TeacherService
 {
     public function paginate(array $filters = []): LengthAwarePaginator
     {
-        return Teacher::query()
+        return DB::transaction(fn (): LengthAwarePaginator => Teacher::query()
             ->with('subjects')
             ->when($filters['search'] ?? null, fn ($query, string $search) => $query
                 ->where(fn ($query) => $query
@@ -19,7 +19,7 @@ class TeacherService
                     ->orWhere('teacher_code', 'like', "%{$search}%")))
             ->orderBy('teacher_name')
             ->paginate(12)
-            ->withQueryString();
+            ->withQueryString());
     }
 
     public function create(array $data): Teacher

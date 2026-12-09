@@ -14,14 +14,14 @@ class StudentGradeService
 {
     public function paginatedGrades(): LengthAwarePaginator
     {
-        return StudentGrade::with(['student', 'section', 'subject.teacher'])
+        return DB::transaction(fn (): LengthAwarePaginator => StudentGrade::with(['student', 'section', 'subject.teacher'])
             ->orderByDesc('created_at')
-            ->paginate(15);
+            ->paginate(15));
     }
 
     public function creationData(): array
     {
-        return [
+        return DB::transaction(fn (): array => [
             'students' => Student::orderBy('student_name')
                 ->get(['id', 'student_lrn', 'student_name']),
             'sections' => Section::orderBy('grade_level')
@@ -30,19 +30,19 @@ class StudentGradeService
             'subjects' => Subject::with('teacher')
                 ->orderBy('subject_name')
                 ->get(),
-        ];
+        ]);
     }
 
     public function gradeEntryData(): array
     {
-        return [
+        return DB::transaction(fn (): array => [
             'sections' => Section::orderBy('grade_level')
                 ->orderBy('section_name')
                 ->get(),
             'subjects' => Subject::with('teacher')
                 ->orderBy('subject_name')
                 ->get(),
-        ];
+        ]);
     }
 
     public function createStudentGrade(array $data): StudentGrade

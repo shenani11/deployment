@@ -11,7 +11,7 @@ class StudentService
 {
     public function paginate(array $filters = []): LengthAwarePaginator
     {
-        return Student::query()
+        return DB::transaction(fn (): LengthAwarePaginator => Student::query()
             ->with('latestGrade.section')
             ->when($filters['search'] ?? null, function ($query, string $search): void {
                 $query->where(fn ($query) => $query
@@ -24,7 +24,7 @@ class StudentService
             ))
             ->orderBy('student_name')
             ->paginate(12)
-            ->withQueryString();
+            ->withQueryString());
     }
 
     public function create(array $data): Student

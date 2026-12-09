@@ -11,7 +11,7 @@ class SectionService
 {
     public function paginate(array $filters = []): LengthAwarePaginator
     {
-        return Section::query()
+        return DB::transaction(fn (): LengthAwarePaginator => Section::query()
             ->withCount('grades')
             ->when($filters['search'] ?? null, fn ($query, string $search) => $query
                 ->where(fn ($query) => $query
@@ -20,7 +20,7 @@ class SectionService
             ->orderBy('grade_level')
             ->orderBy('section_name')
             ->paginate(12)
-            ->withQueryString();
+            ->withQueryString());
     }
 
     public function create(array $data): Section

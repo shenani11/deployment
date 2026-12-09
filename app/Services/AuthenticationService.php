@@ -96,10 +96,10 @@ class AuthenticationService
 
     public function confirmPassword(User $user, string $password): bool
     {
-        return Auth::guard('web')->validate([
+        return DB::transaction(fn (): bool => Auth::guard('web')->validate([
             'email' => $user->email,
             'password' => $password,
-        ]);
+        ]));
     }
 
     public function logout(): void

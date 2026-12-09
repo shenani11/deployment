@@ -12,17 +12,17 @@ class SubjectService
 {
     public function paginatedSubjects(): LengthAwarePaginator
     {
-        return Subject::with('teacher')
+        return DB::transaction(fn (): LengthAwarePaginator => Subject::with('teacher')
             ->orderBy('subject_code')
-            ->paginate(15);
+            ->paginate(15));
     }
 
     public function creationData(): array
     {
-        return [
+        return DB::transaction(fn (): array => [
             'teachers' => Teacher::orderBy('teacher_name')
                 ->get(['id', 'teacher_code', 'teacher_name']),
-        ];
+        ]);
     }
 
     public function createSubject(array $data): Subject
